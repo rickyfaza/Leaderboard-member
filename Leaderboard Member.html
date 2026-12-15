@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PIXI CLUB — Monthly Robux Reward Tracker</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --bg-glow: #162244;
+      --card: #11192e;
+      --card-2: #182340;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-ink: #061024;
+      --accent-2: #34d399;
+      --accent-2-ink: #041f15;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --border: rgba(255, 255, 255, 0.1);
+      --input-bg: rgba(0, 0, 0, 0.28);
+      --row-hover: rgba(255, 255, 255, 0.03);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top center, var(--bg-glow) 0%, var(--bg) 62%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      background: color-mix(in srgb, var(--card) 90%, transparent);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      word-wrap: break-word;
+    }
+
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* BUTTONS */
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      line-height: 1.2;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+
+    button.primary {
+      background: var(--accent-2);
+      color: var(--accent-2-ink);
+      border-color: transparent;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-2) 28%, transparent);
+    }
+
+    button.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    button.danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    button.small-btn {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      min-height: 34px;
+    }
+
+    /* BANNERS & CARDS */
+    .alert-banner {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--warn);
+      padding: 13px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* STATS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-val {
+      font-size: 1.24rem;
+      font-weight: 800;
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .stat-val.sync-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    /* FORMS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      position: relative;
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      min-height: 42px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    select option {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    input[type="color"] {
+      padding: 3px;
+      width: 46px;
+      min-width: 46px;
+      height: 40px;
+      min-height: 40px;
+      cursor: pointer;
+      border-radius: 9px;
+      background: var(--card-2);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* SEARCHABLE COMBO DROPDOWN */
+    .combo-wrap {
+      position: relative;
+    }
+
+    .combo-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .combo-input-row input {
+      padding-right: 36px;
+    }
+
+    .combo-clear {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 8px;
+      min-height: 28px;
+      font-size: 0.95rem;
+      border-radius: 7px;
+    }
+
+    .combo-clear:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .combo-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      border-radius: 12px;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      padding: 5px;
+    }
+
+    .combo-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 11px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 0.85rem;
+      min-height: 38px;
+    }
+
+    .combo-item:hover {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    .combo-item-main {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .combo-item-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .combo-item-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .combo-item-pts {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      white-space: nowrap;
+      background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .combo-empty {
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .picker-hint {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .picker-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .picker-tag.existing {
+      background: color-mix(in srgb, var(--accent-2) 16%, transparent);
+      color: var(--accent-2);
+    }
+
+    .picker-tag.new-item {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+    }
+
+    /* SAVED MAP CHIPS */
+    .chip-section {
+      margin-top: 10px;
+    }
+
+    .chip-title {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .map-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 6px 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .map-chip.selected {
+      background: color-mix(in srgb, var(--accent) 22%, var(--card-2));
+      border-color: var(--accent);
+    }
+
+    .map-chip-select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 2px 2px;
+      min-height: 24px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .map-chip-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0 5px;
+      min-height: 22px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .map-chip-del:hover {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.16);
+    }
+
+    /* DESKTOP TABLES */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    tr.top-row {
+      background: color-mix(in srgb, var(--accent-2) 6%, transparent);
+    }
+
+    .rank-cell {
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ok {
+      background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+      color: var(--accent-2);
+    }
+
+    .no {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    .spam {
+      background: rgba(248, 113, 113, 0.18);
+      color: var(--danger);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    /* MOBILE CARDS (hidden on desktop) */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card.top-card {
+      border-color: color-mix(in srgb, var(--accent-2) 38%, var(--border));
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 8%, var(--card-2)), var(--card-2));
+    }
+
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .m-card-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .m-rank-pill {
+      min-width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .m-card-names {
+      min-width: 0;
+    }
+
+    .m-discord {
+      font-weight: 700;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .m-roblox {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .m-total-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .m-total-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-total-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .m-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .m-metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .m-metric-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .m-metric-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .m-admin-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .m-admin-actions .span-2 {
+      grid-column: span 2;
+    }
+
+    /* THEME CUSTOMIZER */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 11px 12px;
+      gap: 7px;
+      border-radius: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .preset-btn.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .preset-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .preset-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .preset-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .color-field {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem !important;
+      min-height: 40px !important;
+      padding: 8px 10px !important;
+    }
+
+    /* SUBTABS & MISC */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .admin-pill {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .edit-banner {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* MODALS & TOAST */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: auto;
+      z-index: 1000;
+      max-width: min(380px, calc(100vw - 24px));
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.success {
+      border-color: color-mix(in srgb, var(--accent-2) 60%, transparent);
+      color: var(--accent-2);
+    }
+
+    .toast.error {
+      border-color: rgba(248, 113, 113, 0.6);
+      color: var(--danger);
+    }
+
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.82em;
+    }
+
+    button.discord-btn {
+      background: #5865F2;
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(88, 101, 242, 0.35);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* RESPONSIVE MOBILE LAYOUT */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px 10px 24px;
+      }
+
+      header {
+        padding: 14px;
+        border-radius: 16px;
+        gap: 12px;
+      }
+
+      h1 {
+        font-size: 1.12rem;
+      }
+
+      .sub {
+        font-size: 0.78rem;
+      }
+
+      .tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .tabs button {
+        width: 100%;
+        padding: 10px 8px;
+        font-size: 0.82rem;
+        min-height: 44px;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .stat-box {
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      .stat-label {
+        font-size: 0.71rem;
+      }
+
+      .stat-val {
+        font-size: 1.08rem;
+      }
+
+      .stat-val.sync-val {
+        font-size: 0.78rem;
+        margin-top: 6px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+
+      input, select {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      button {
+        min-height: 42px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .toolbar input {
+        max-width: 100% !important;
+      }
+
+      .toolbar-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .subtabs {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .subtabs button {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .desktop-table {
+        display: none;
+      }
+
+      .mobile-cards {
+        display: flex;
+      }
+
+      .preset-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .color-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .full-mobile {
+        width: 100%;
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        max-width: none;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .color-grid {
+        grid-template-columns: 1fr;
+      }
+      .m-metrics {
+        gap: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 id="bannerTitle">❄️ PIXI CLUB — Monthly Robux Reward (Desember 2026)</h1>
+        <div class="sub" id="bannerSub">Top 1–20 Member Teraktif • Hadiah 200 Robux / Member • Chat Arcane (100–5) + Invitation (+2) + Event (+3)</div>
+      </div>
+      <div class="tabs">
+        <button id="btnMember" type="button" class="active">👀 Pantau Rank</button>
+        <button id="btnAdmin" type="button">🔒 Panel Admin</button>
+      </div>
+    </header>
+
+    <!-- PERINGATAN JIKA URL GOOGLE SHEET BELUM DIISI -->
+    <div id="noWebhookBanner" class="alert-banner hidden">
+      <span>⚠️ <b>URL Google Apps Script belum dipasang.</b> Perubahan tersimpan di browser ini saja. Pasang URL Web App agar sinkron ke Google Sheets &amp; HP semua member.</span>
+      <button id="btnGoSheetSetting" type="button" class="small-btn warn">Pasang URL Sekarang</button>
+    </div>
+
+    <!-- STATISTIK RINGKAS -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Total Member Terdata</div>
+        <div class="stat-val" id="statTotal">0 Member</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Lolos Top 20 (200 Robux)</div>
+        <div class="stat-val" style="color: var(--accent-2)" id="statLolos">0 / 20</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Ambang Poin Rank #20</div>
+        <div class="stat-val" style="color: var(--warn)" id="statCutoff">0 Poin</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Status Auto-Sync Sheets</div>
+        <div class="stat-val sync-val" id="statSync">Menyiapkan...</div>
+      </div>
+    </div>
+
+    <!-- MODE MEMBER -->
+    <section id="memberView">
+      <div class="card">
+        <div class="toolbar">
+          <input id="searchInput" type="text" placeholder="🔍 Cari nama Discord atau @username Roblox..." style="max-width: 400px;">
+          <div class="toolbar-group">
+            <button id="btnRefreshMember" type="button" class="small-btn">🔄 Refresh Data</button>
+            <span class="note"><b>LOLOS TOP 20</b> = 200 Robux</span>
+          </div>
+        </div>
+
+        <!-- Tabel Desktop -->
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Member (Discord)</th>
+                <th>Username Roblox</th>
+                <th>Rank Arcane</th>
+                <th>Poin Chat</th>
+                <th>Inv (+2)</th>
+                <th>Event (+3)</th>
+                <th>Total Poin</th>
+                <th>Status Reward</th>
+              </tr>
+            </thead>
+            <tbody id="memberTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Kartu Mobile -->
+        <div id="memberMobileList" class="mobile-cards"></div>
+      </div>
+
+      <div class="card">
+        <div class="note">
+          <b>📌 Cara Perhitungan Poin Bulanan:</b><br>
+          • <b>Poin Chat (Arcane):</b> Rank 1 = 100 poin, Rank 2 = 95 poin, dst. hingga Rank 20 = 5 poin. Spam chat tidak jelas = <b>Reset Level 1 tanpa terkecuali &amp; poin chat hangus</b>.<br>
+          • <b>Poin Invitation (+2/sesi):</b> Ikut undangan ke map + bukti SS terlihat jelas avatar &amp; username memakai atribut PIXI.<br>
+          • <b>Poin Event (+3/hadir):</b> Ikut Nobar, Mabar, Jampi, dan event resmi PIXI lainnya yang dicatat admin bertugas.
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE ADMIN -->
+    <section id="adminView" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="admin-pill" id="activeAdminBadge">Admin Aktif: -</span>
+          <div class="note" style="margin-top:4px;">Auto-Sync aktif: setiap simpan/tambah poin langsung terkirim ke Google Sheets.</div>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnQuickDiscord" type="button" class="small-btn discord-btn">📢 Update Discord</button>
+          <button id="btnForceSync" type="button" class="small-btn">☁️ Paksa Sync</button>
+          <button id="btnLockAdmin" type="button" class="small-btn warn">🔒 Kunci Panel</button>
+        </div>
+      </div>
+
+      <div class="subtabs">
+        <button id="subBtnRekap" type="button" class="active">📊 Rekap &amp; Input Member</button>
+        <button id="subBtnLog" type="button">📝 Input Log Harian (Inv &amp; Event)</button>
+        <button id="subBtnSetting" type="button">🎨 Tema, PIN, Banner &amp; Sheet</button>
+      </div>
+
+      <!-- SUBTAB 1: REKAP & INPUT MEMBER -->
+      <div id="adminTabRekap">
+        <div class="card">
+          <h3 id="memberFormHeading">➕ Tambah / Update Data Member</h3>
+          <div id="editModeBanner" class="edit-banner hidden">
+            <span>Sedang mengedit data member: <b id="editModeName">-</b></span>
+            <button id="btnCancelEdit" type="button" class="small-btn">Batal Edit</button>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label for="discordName">Nama / Username Discord</label>
+              <input id="discordName" type="text" placeholder="contoh: Ayane">
+            </div>
+            <div class="field">
+              <label for="robloxName">Username Roblox</label>
+              <input id="robloxName" type="text" placeholder="contoh: @Ayane_PIXI">
+            </div>
+            <div class="field">
+              <label for="arcaneRank">Rank Arcane (1–20, 0 jika luar Top 20)</label>
+              <input id="arcaneRank" type="number" min="0" max="20" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="invCount">Jumlah Invitation Valid (SS PIXI)</label>
+              <input id="invCount" type="number" min="0" value="0">
+            </div>
+            <div class="field">
+              <label for="eventCount">Jumlah Hadir Event (Nobar/Mabar/Jampi)</label>
+              <input id="eventCount" type="number" min="0" value="0">
+            </div>
+            <div class="field">
+              <label for="spamPenalty">Penalti Spam (Reset Lv 1)</label>
+              <select id="spamPenalty">
+                <option value="Tidak">Tidak</option>
+                <option value="Ya - Reset Lv 1">Ya - Reset Lv 1 (Hangus Poin Chat)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button id="btnSaveMember" type="button" class="primary full-mobile">💾 Simpan &amp; Auto-Sync ke Sheet</button>
+            <button id="btnClearForm" type="button" class="full-mobile">Bersihkan Form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin:0;">📋 Kelola Cepat Ranking &amp; Poin</h3>
+            <div class="toolbar-group">
+              <input id="adminSearchInput" type="text" placeholder="🔍 Filter member..." style="max-width: 220px;">
+              <button id="btnExportJson" type="button" class="small-btn">⬇️ Backup</button>
+              <button id="btnImportJson" type="button" class="small-btn">⬆️ Restore</button>
+              <input id="importFile" type="file" accept=".json" class="hidden">
+              <button id="btnResetAll" type="button" class="small-btn danger">Reset Bulanan</button>
+            </div>
+          </div>
+
+          <div class="table-wrap desktop-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Discord</th>
+                  <th>Roblox</th>
+                  <th>Arcane</th>
+                  <th>Inv</th>
+                  <th>Event</th>
+                  <th>Spam</th>
+                  <th>Total</th>
+                  <th>Update</th>
+                  <th>Aksi Cepat</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="adminMobileList" class="mobile-cards"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: LOG HARIAN INVITATION & EVENT -->
+      <div id="adminTabLog" class="hidden">
+        <div class="card">
+          <h3>📝 Catat Kehadiran Harian (Invitation &amp; Event)</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="logType">Jenis Aktivitas</label>
+              <select id="logType">
+                <option value="invitation">Invitation Map (+2 Poin)</option>
+                <option value="event">Event PIXI: Nobar / Mabar / Jampi (+3 Poin)</option>
+              </select>
+            </div>
+
+            <!-- SEARCHABLE MEMBER PICKER -->
+            <div class="field combo-wrap">
+              <label for="logDiscord">Cari / Pilih Member (Discord atau Roblox)</label>
+              <div class="combo-input-row">
+                <input id="logDiscord" type="text" autocomplete="off" placeholder="Ketik untuk cari member yang sudah terdaftar...">
+                <button id="btnClearLogMember" type="button" class="combo-clear hidden" aria-label="Hapus pilihan member">✕</button>
+              </div>
+              <div id="memberSuggestions" class="combo-dropdown hidden"></div>
+              <div id="memberPickerHint" class="picker-hint"></div>
+            </div>
+
+            <div class="field">
+              <label for="logRoblox">Username Roblox (Otomatis terisi jika pilih member)</label>
+              <input id="logRoblox" type="text" placeholder="contoh: @Yukii16046">
+            </div>
+
+            <!-- SEARCHABLE MAP / EVENT PICKER -->
+            <div class="field combo-wrap">
+              <label for="logDetail">Nama Map / Nama Event</label>
+              <div class="combo-input-row">
+                <input id="logDetail" type="text" autocomplete="off" placeholder="Ketik map baru atau pilih dari daftar di bawah...">
+                <button id="btnClearLogMap" type="button" class="combo-clear hidden" aria-label="Hapus teks map">✕</button>
+              </div>
+              <div id="mapSuggestions" class="combo-dropdown hidden"></div>
+            </div>
+          </div>
+
+          <!-- SAVED MAPS QUICK CHIPS -->
+          <div class="chip-section">
+            <div class="chip-title">
+              <span>🗺️ Daftar Map &amp; Event Tersimpan (Tap untuk pilih cepat):</span>
+              <span class="note" style="font-size:0.72rem;">Map baru otomatis tersimpan saat dicatat</span>
+            </div>
+            <div id="savedMapsChips" class="chip-list"></div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button id="btnAddLog" type="button" class="primary full-mobile">✅ Catat Absen, Tambah Poin &amp; Sync</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🕒 Riwayat Input Admin Terbaru</h3>
+          <div class="table-wrap desktop-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Jenis</th>
+                  <th>Member (Discord / Roblox)</th>
+                  <th>Map / Event</th>
+                  <th>Dicatat Oleh</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+          <div id="logMobileList" class="mobile-cards"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 3: TEMA, PIN, BANNER & SPREADSHEET -->
+      <div id="adminTabSetting" class="hidden">
+        <!-- KUSTOMISASI TEMA & WARNA -->
+        <div class="card">
+          <h3>🎨 Tema &amp; Warna Bulanan (Live Preview)</h3>
+          <p class="note" style="margin-top:-6px; margin-bottom:12px;">
+            Pilih preset nuansa bulan ini atau atur warna sesuka hati. Klik <b>Simpan Tema &amp; Pengaturan</b> lalu gunakan tombol <b>Download HTML Siap Deploy</b> agar tampilan baru langsung aktif untuk semua member.
+          </p>
+
+          <label>Preset Nuansa Bulanan (1-Klik)</label>
+          <div id="themePresetGrid" class="preset-grid"></div>
+
+          <label>Atur Warna Manual</label>
+          <div class="color-grid">
+            <div class="color-field">
+              <label for="clrBg">Latar Belakang</label>
+              <div class="color-row">
+                <input id="clrBg" type="color" value="#080d1a">
+                <input id="hexBg" type="text" class="color-hex" value="#080d1a" maxlength="7">
+              </div>
+            </div>
+            <div class="color-field">
+              <label for="clrGlow">Gradien / Glow Atas</label>
+              <div class="color-row">
+                <input id="clrGlow" type="color" value="#162244">
+                <input id="hexGlow" type="text" class="color-hex" value="#162244" maxlength="7">
+              </div>
+            </div>
+            <div class="color-field">
+              <label for="clrCard">Warna Kartu</label>
+              <div class="color-row">
+                <input id="clrCard" type="color" value="#11192e">
+                <input id="hexCard" type="text" class="color-hex" value="#11192e" maxlength="7">
+              </div>
+            </div>
+            <div class="color-field">
+              <label for="clrText">Warna Teks Utama</label>
+              <div class="color-row">
+                <input id="clrText" type="color" value="#eef2ff">
+                <input id="hexText" type="text" class="color-hex" value="#eef2ff" maxlength="7">
+              </div>
+            </div>
+            <div class="color-field">
+              <label for="clrAccent">Warna Aksen Utama</label>
+              <div class="color-row">
+                <input id="clrAccent" type="color" value="#60a5fa">
+                <input id="hexAccent" type="text" class="color-hex" value="#60a5fa" maxlength="7">
+              </div>
+            </div>
+            <div class="color-field">
+              <label for="clrAccent2">Warna Aksen Lolos</label>
+              <div class="color-row">
+                <input id="clrAccent2" type="color" value="#34d399">
+                <input id="hexAccent2" type="text" class="color-hex" value="#34d399" maxlength="7">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btnSaveTheme" type="button" class="primary full-mobile">💾 Simpan Tema &amp; Pengaturan</button>
+            <button id="btnResetTheme" type="button" class="full-mobile">↺ Reset Tema Winter</button>
+          </div>
+        </div>
+
+        <!-- PENGATURAN JUDUL & PIN -->
+        <div class="card">
+          <h3>🔐 Pengaturan Judul Periode &amp; PIN Admin</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="cfgTitle">Judul Header Website</label>
+              <input id="cfgTitle" type="text">
+            </div>
+            <div class="field">
+              <label for="cfgSub">Subjudul / Periode Bulan</label>
+              <input id="cfgSub" type="text">
+            </div>
+            <div class="field">
+              <label for="cfgPin">PIN Login Admin (Min. 4 karakter)</label>
+              <input id="cfgPin" type="text" placeholder="contoh: 0803">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button id="btnSaveSettings" type="button" class="primary full-mobile">Simpan Judul &amp; PIN</button>
+          </div>
+        </div>
+
+        <!-- INTEGRASI LEADERBOARD DISCORD (WEBHOOK) -->
+        <div class="card">
+          <h3>💬 Leaderboard Langsung di Discord (Webhook)</h3>
+          <p class="note" style="margin-top:-6px; margin-bottom:12px;">
+            Kirim papan rank Top 20 langsung ke channel Discord sebagai <b>Embed rapi</b>. Setelah pengiriman pertama, pesan yang sama akan otomatis di-edit agar channel tidak spam. <b>URL Webhook hanya disimpan di browser admin ini</b> (tidak ikut ter-export ke file publik).
+          </p>
+          <div class="grid">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="discordWebhookUrl">Discord Webhook URL</label>
+              <div class="input-with-btn">
+                <input id="discordWebhookUrl" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/...">
+                <button id="btnToggleDiscordUrl" type="button" class="small-btn" aria-label="Tampilkan atau sembunyikan URL Webhook">👁️</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="discordMessageId">ID Pesan Leaderboard (Otomatis terisi saat kirim pertama)</label>
+              <div class="input-with-btn">
+                <input id="discordMessageId" type="text" placeholder="Kosongkan untuk buat pesan baru">
+                <button id="btnResetDiscordMsg" type="button" class="small-btn" title="Kosongkan agar kirim pesan baru">Reset</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Status Pengiriman Discord</label>
+              <div id="discordStatusText" class="note" style="padding:10px 12px; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; min-height:42px;">
+                Belum dikirim
+              </div>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input id="discordAutoSync" type="checkbox">
+            <span>Otomatis update pesan Discord setiap kali admin menyimpan / menambah poin</span>
+          </label>
+
+          <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btnSaveDiscordCfg" type="button" class="full-mobile">💾 Simpan Pengaturan Discord</button>
+            <button id="btnSendDiscord" type="button" class="discord-btn full-mobile">📢 Kirim / Update ke Discord</button>
+            <button id="btnCopyDiscordText" type="button" class="full-mobile">📋 Salin Teks Leaderboard</button>
+          </div>
+        </div>
+
+        <!-- KONEKSI GOOGLE SPREADSHEET -->
+        <div class="card">
+          <h3>🔗 Koneksi Google Spreadsheet (Apps Script Web App)</h3>
+          <label for="webhookUrl">URL Web App Google Apps Script (berakhiran <code>/exec</code>)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:240px;">
+            <button id="btnSaveWebhook" type="button" class="primary full-mobile">Simpan URL &amp; Sync</button>
+            <button id="btnFetchSheet" type="button" class="full-mobile">⬇️ Tarik Data Sheet</button>
+          </div>
+          <p class="note" style="margin-top:10px;">
+            <b>Tips Deploy ke Netlify/Vercel:</b> Setelah mengganti tema, judul bulan, atau URL Web App, klik tombol di bawah untuk mengunduh <code>index.html</code> bersih yang sudah tertanam semua pengaturannya.
+          </p>
+          <button id="btnDownloadHtml" type="button" class="warn full-mobile">⬇️ Download HTML Siap Deploy (Tema, Map, URL &amp; PIN Tertanam)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal">
+      <h3 id="pinModalTitle">🔒 Verifikasi Admin PIXI</h3>
+      <p class="note" style="margin-top:-6px; margin-bottom:14px;">Pilih akun admin bertugas dan masukkan PIN akses.</p>
+      <div style="margin-bottom:10px;">
+        <label for="adminSelect">Nama Admin</label>
+        <select id="adminSelect">
+          <option value="Law">Law</option>
+          <option value="Toto">Toto</option>
+          <option value="Bendahara">Bendahara</option>
+          <option value="Admin PIXI">Admin PIXI Lainnya</option>
+        </select>
+      </div>
+      <div style="margin-bottom:6px;">
+        <label for="pinInput">PIN Admin</label>
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN...">
+      </div>
+      <div id="pinErrorMsg" class="note hidden" style="color: var(--danger); margin-top:4px;"></div>
+      <div class="modal-actions">
+        <button id="btnCancelPin" type="button">Batal</button>
+        <button id="btnVerifyPin" type="button" class="primary">Masuk Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI IN-PAGE -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <p id="confirmMessage" class="note" style="margin-top:-4px;"></p>
+      <div class="modal-actions">
+        <button id="btnConfirmCancel" type="button">Batal</button>
+        <button id="btnConfirmOk" type="button" class="danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BAWAAN (Otomatis diperbarui saat Download HTML Siap Deploy)
+    // =========================================================================
+    /* EMBEDDED_CONFIG_START */
+    const EMBEDDED_CONFIG = {
+      "title": "❄️ PIXI CLUB — Monthly Robux Reward (Desember 2026)",
+      "sub": "Top 1–20 Member Teraktif • Hadiah 200 Robux / Member • Chat Arcane (100–5) + Invitation (+2) + Event (+3)",
+      "pin": "0803",
+      "webhookUrl": "https://script.google.com/macros/s/AKfycbxmX8Y9O-devVU2GBoS_m92sTStI-1bOYfrz2atLdzt29IPoxjXJTj3H48xmpP1pAUs2A/exec",
+      "theme": {
+        "preset": "winter",
+        "bg": "#080d1a",
+        "bgGlow": "#162244",
+        "card": "#11192e",
+        "text": "#eef2ff",
+        "accent": "#60a5fa",
+        "accent2": "#34d399"
+      },
+      "savedMaps": [
+        "PIXI CLUB",
+        "Nobar",
+        "Mabar",
+        "Jampi"
+      ]
+    };
+    /* EMBEDDED_CONFIG_END */
+
+    const THEME_PRESETS = [
+      {
+        id: "winter",
+        name: "❄️ Winter Ice",
+        bg: "#080d1a", bgGlow: "#162244", card: "#11192e", text: "#eef2ff", accent: "#60a5fa", accent2: "#34d399"
+      },
+      {
+        id: "newyear",
+        name: "🎆 New Year Gold",
+        bg: "#0c0a09", bgGlow: "#33240c", card: "#1a1612", text: "#fefce8", accent: "#fbbf24", accent2: "#34d399"
+      },
+      {
+        id: "valentine",
+        name: "💖 Valentine Rose",
+        bg: "#170b14", bgGlow: "#451332", card: "#24111f", text: "#fdf2f8", accent: "#f472b6", accent2: "#fb7185"
+      },
+      {
+        id: "sakura",
+        name: "🌸 Sakura Spring",
+        bg: "#120e1c", bgGlow: "#361e4d", card: "#1c152b", text: "#faf5ff", accent: "#c084fc", accent2: "#f472b6"
+      },
+      {
+        id: "ramadan",
+        name: "🌙 Emerald Night",
+        bg: "#071411", bgGlow: "#0e3b2e", card: "#0e221c", text: "#ecfdf5", accent: "#34d399", accent2: "#fbbf24"
+      },
+      {
+        id: "summer",
+        name: "☀️ Summer Ocean",
+        bg: "#06131c", bgGlow: "#0c354f", card: "#0d202e", text: "#f0f9ff", accent: "#38bdf8", accent2: "#2dd4bf"
+      },
+      {
+        id: "merdeka",
+        name: "🇮🇩 Merah Putih",
+        bg: "#170a0c", bgGlow: "#4a1219", card: "#241215", text: "#fff1f2", accent: "#fb7185", accent2: "#fbbf24"
+      },
+      {
+        id: "halloween",
+        name: "🎃 Spooky Night",
+        bg: "#110a1a", bgGlow: "#35144a", card: "#1c112b", text: "#faf5ff", accent: "#fb923c", accent2: "#a855f7"
+      },
+      {
+        id: "light",
+        name: "☁️ Clean Light",
+        bg: "#f1f5f9", bgGlow: "#dbeafe", card: "#ffffff", text: "#0f172a", accent: "#2563eb", accent2: "#059669"
+      }
+    ];
+
+    const STORAGE_KEY = "pixi_robux_members_v3";
+    const LOG_KEY = "pixi_robux_logs_v3";
+    const CFG_KEY = "pixi_robux_cfg_v3";
+    const MAPS_KEY = "pixi_robux_maps_v3";
+    const DIRTY_KEY = "pixi_robux_last_write_v3";
+    const DISCORD_KEY = "pixi_robux_discord_local_v1";
+
+    function safeStorageGet(storage, key, fallback) {
+      try {
+        const val = storage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(storage, key, value) {
+      try {
+        storage.setItem(key, value);
+      } catch {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    function safeStorageRemove(storage, key) {
+      try {
+        storage.removeItem(key);
+      } catch {
+        // Ignore
+      }
+    }
+
+    function safeParse(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isValidHex(hex) {
+      return /^#[0-9a-fA-F]{6}$/.test(hex);
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "");
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function getLuminance(hex) {
+      if (!isValidHex(hex)) return 0;
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function shiftHex(hex, amount) {
+      if (!isValidHex(hex)) return hex;
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      const toH = v => clamp(v).toString(16).padStart(2, "0");
+      return "#" + toH(r + amount) + toH(g + amount) + toH(b + amount);
+    }
+
+    // Load State
+    const savedCfg = safeParse(safeStorageGet(localStorage, CFG_KEY, "{}"), {});
+    const defaultTheme = EMBEDDED_CONFIG.theme || THEME_PRESETS[0];
+    let cfg = {
+      title: savedCfg.title || EMBEDDED_CONFIG.title,
+      sub: savedCfg.sub || EMBEDDED_CONFIG.sub,
+      pin: savedCfg.pin || EMBEDDED_CONFIG.pin,
+      webhookUrl: (savedCfg.webhookUrl || EMBEDDED_CONFIG.webhookUrl || "").trim(),
+      theme: {
+        preset: savedCfg.theme?.preset || defaultTheme.preset || "custom",
+        bg: savedCfg.theme?.bg || defaultTheme.bg,
+        bgGlow: savedCfg.theme?.bgGlow || defaultTheme.bgGlow,
+        card: savedCfg.theme?.card || defaultTheme.card,
+        text: savedCfg.theme?.text || defaultTheme.text,
+        accent: savedCfg.theme?.accent || defaultTheme.accent,
+        accent2: savedCfg.theme?.accent2 || defaultTheme.accent2
+      }
+    };
+
+    let members = safeParse(safeStorageGet(localStorage, STORAGE_KEY, "[]"), []);
+    if (!Array.isArray(members)) members = [];
+
+    let logs = safeParse(safeStorageGet(localStorage, LOG_KEY, "[]"), []);
+    if (!Array.isArray(logs)) logs = [];
+
+    const storedMaps = safeParse(safeStorageGet(localStorage, MAPS_KEY, "null"), null);
+    let savedMaps = Array.isArray(storedMaps)
+      ? storedMaps
+      : (Array.isArray(EMBEDDED_CONFIG.savedMaps) ? [...EMBEDDED_CONFIG.savedMaps] : ["PIXI CLUB", "Nobar", "Mabar", "Jampi"]);
+
+    // Also pull any map names already in logs
+    logs.forEach(l => {
+      if (l && l.detail) addSavedMap(l.detail, false);
+    });
+
+    let currentAdmin = safeStorageGet(sessionStorage, "pixi_admin_user", "");
+    let editingMemberId = null;
+    let selectedLogMemberId = null;
+    let confirmCallback = null;
+    let syncTimer = null;
+    let isSyncing = false;
+    let lastWriteTime = Number(safeStorageGet(localStorage, DIRTY_KEY, "0")) || 0;
+    let toastTimeout = null;
+
+    const savedDiscord = safeParse(safeStorageGet(localStorage, DISCORD_KEY, "{}"), {});
+    let discordCfg = {
+      webhookUrl: (savedDiscord.webhookUrl || "").trim(),
+      messageId: (savedDiscord.messageId || "").trim(),
+      autoSync: Boolean(savedDiscord.autoSync),
+      lastSent: savedDiscord.lastSent || ""
+    };
+    let discordSyncTimer = null;
+
+    // =========================================================================
+    // THEME ENGINE
+    // =========================================================================
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const isLight = getLuminance(theme.bg) > 0.55;
+      const card2 = isLight ? shiftHex(theme.card, -10) : shiftHex(theme.card, 12);
+      const muted = isLight ? "#475569" : "#94a3b8";
+      const border = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(255, 255, 255, 0.1)";
+      const inputBg = isLight ? "rgba(15, 23, 42, 0.04)" : "rgba(0, 0, 0, 0.28)";
+      const rowHover = isLight ? "rgba(15, 23, 42, 0.03)" : "rgba(255, 255, 255, 0.03)";
+      const shadow = isLight ? "0 8px 24px rgba(15, 23, 42, 0.08)" : "0 12px 30px rgba(0, 0, 0, 0.28)";
+      const accentInk = getLuminance(theme.accent) > 0.55 ? "#061024" : "#ffffff";
+      const accent2Ink = getLuminance(theme.accent2) > 0.55 ? "#041f15" : "#ffffff";
+
+      root.style.setProperty("--bg", theme.bg);
+      root.style.setProperty("--bg-glow", theme.bgGlow);
+      root.style.setProperty("--card", theme.card);
+      root.style.setProperty("--card-2", card2);
+      root.style.setProperty("--text", theme.text);
+      root.style.setProperty("--muted", muted);
+      root.style.setProperty("--accent", theme.accent);
+      root.style.setProperty("--accent-ink", accentInk);
+      root.style.setProperty("--accent-2", theme.accent2);
+      root.style.setProperty("--accent-2-ink", accent2Ink);
+      root.style.setProperty("--border", border);
+      root.style.setProperty("--input-bg", inputBg);
+      root.style.setProperty("--row-hover", rowHover);
+      root.style.setProperty("--shadow", shadow);
+
+      // Sync color inputs
+      const pairs = [
+        ["Bg", theme.bg],
+        ["Glow", theme.bgGlow],
+        ["Card", theme.card],
+        ["Text", theme.text],
+        ["Accent", theme.accent],
+        ["Accent2", theme.accent2]
+      ];
+      pairs.forEach(([suffix, val]) => {
+        const clr = document.getElementById("clr" + suffix);
+        const hex = document.getElementById("hex" + suffix);
+        if (clr && isValidHex(val)) clr.value = val;
+        if (hex) hex.value = val;
+      });
+
+      renderThemePresets();
+    }
+
+    function renderThemePresets() {
+      const grid = document.getElementById("themePresetGrid");
+      if (!grid) return;
+      grid.innerHTML = THEME_PRESETS.map(p => `
+        <button type="button" class="preset-btn ${cfg.theme.preset === p.id ? 'selected' : ''}" data-preset="${p.id}">
+          <div class="preset-dots">
+            <span class="preset-dot" style="background:${p.bg}"></span>
+            <span class="preset-dot" style="background:${p.bgGlow}"></span>
+            <span class="preset-dot" style="background:${p.accent}"></span>
+            <span class="preset-dot" style="background:${p.accent2}"></span>
+          </div>
+          <span class="preset-name">${escapeHtml(p.name)}</span>
+        </button>
+      `).join("");
+    }
+
+    function setupColorInputs() {
+      const fields = [
+        { suffix: "Bg", key: "bg" },
+        { suffix: "Glow", key: "bgGlow" },
+        { suffix: "Card", key: "card" },
+        { suffix: "Text", key: "text" },
+        { suffix: "Accent", key: "accent" },
+        { suffix: "Accent2", key: "accent2" }
+      ];
+
+      fields.forEach(({ suffix, key }) => {
+        const clrEl = document.getElementById("clr" + suffix);
+        const hexEl = document.getElementById("hex" + suffix);
+        clrEl.addEventListener("input", () => {
+          cfg.theme[key] = clrEl.value;
+          cfg.theme.preset = "custom";
+          hexEl.value = clrEl.value;
+          applyTheme(cfg.theme);
+        });
+        hexEl.addEventListener("input", () => {
+          let val = hexEl.value.trim();
+          if (val && !val.startsWith("#")) val = "#" + val;
+          if (isValidHex(val)) {
+            cfg.theme[key] = val;
+            cfg.theme.preset = "custom";
+            clrEl.value = val;
+            applyTheme(cfg.theme);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // UI HELPERS (TOAST & CONFIRM MODAL)
+    // =========================================================================
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = "toast " + (type === "success" ? "success" : type === "error" ? "error" : "");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add("hidden"), 3400);
+    }
+
+    function openConfirm(title, message, okLabel, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("btnConfirmOk").textContent = okLabel || "Ya, Lanjutkan";
+      confirmCallback = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    function applyConfigUI() {
+      document.getElementById("bannerTitle").textContent = cfg.title;
+      document.getElementById("bannerSub").textContent = cfg.sub;
+      document.getElementById("cfgTitle").value = cfg.title;
+      document.getElementById("cfgSub").value = cfg.sub;
+      document.getElementById("cfgPin").value = cfg.pin;
+      document.getElementById("webhookUrl").value = cfg.webhookUrl || "";
+      document.getElementById("discordWebhookUrl").value = discordCfg.webhookUrl || "";
+      document.getElementById("discordMessageId").value = discordCfg.messageId || "";
+      document.getElementById("discordAutoSync").checked = Boolean(discordCfg.autoSync);
+      document.getElementById("discordStatusText").textContent = discordCfg.lastSent || "Belum dikirim";
+
+      applyTheme(cfg.theme);
+
+      const banner = document.getElementById("noWebhookBanner");
+      if (!cfg.webhookUrl) {
+        banner.classList.remove("hidden");
+        document.getElementById("statSync").textContent = "Lokal (URL Belum Diisi)";
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function persistLocal(markDirty = true) {
+      safeStorageSet(localStorage, STORAGE_KEY, JSON.stringify(members));
+      safeStorageSet(localStorage, LOG_KEY, JSON.stringify(logs.slice(0, 120)));
+      safeStorageSet(localStorage, CFG_KEY, JSON.stringify(cfg));
+      safeStorageSet(localStorage, MAPS_KEY, JSON.stringify(savedMaps));
+      if (markDirty) {
+        lastWriteTime = Date.now();
+        safeStorageSet(localStorage, DIRTY_KEY, String(lastWriteTime));
+      }
+    }
+
+    function triggerAutoSync() {
+      persistLocal(true);
+      renderAll();
+
+      if (!cfg.webhookUrl) {
+        showToast("Tersimpan di browser (pasang URL Sheet agar auto-sync)", "info");
+        return;
+      }
+
+      document.getElementById("statSync").textContent = "⏳ Menyimpan ke Sheet...";
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        syncToSheet(false);
+      }, 450);
+
+      if (discordCfg.autoSync && discordCfg.webhookUrl) {
+        clearTimeout(discordSyncTimer);
+        discordSyncTimer = setTimeout(() => {
+          sendLeaderboardToDiscord(false);
+        }, 900);
+      }
+    }
+
+    // =========================================================================
+    // ADMIN AUTH & NAVIGATION
+    // =========================================================================
+    function requestAdminAccess() {
+      if (currentAdmin) {
+        switchMode("admin");
+        return;
+      }
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErrorMsg").classList.add("hidden");
+      document.getElementById("pinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.add("hidden");
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const adminName = document.getElementById("adminSelect").value;
+      const errBox = document.getElementById("pinErrorMsg");
+      if (entered !== cfg.pin) {
+        errBox.textContent = "PIN salah! Silakan cek kembali PIN admin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      currentAdmin = adminName;
+      safeStorageSet(sessionStorage, "pixi_admin_user", currentAdmin);
+      closePinModal();
+      switchMode("admin");
+      showToast("Berhasil masuk sebagai " + currentAdmin, "success");
+    }
+
+    function lockAdmin() {
+      currentAdmin = "";
+      safeStorageRemove(sessionStorage, "pixi_admin_user");
+      switchMode("member");
+      showToast("Panel Admin dikunci.", "info");
+    }
+
+    function switchMode(mode) {
+      if (mode === "admin" && !currentAdmin) {
+        requestAdminAccess();
+        return;
+      }
+      document.getElementById("memberView").classList.toggle("hidden", mode !== "member");
+      document.getElementById("adminView").classList.toggle("hidden", mode !== "admin");
+      document.getElementById("btnMember").classList.toggle("active", mode === "member");
+      document.getElementById("btnAdmin").classList.toggle("active", mode === "admin");
+      if (currentAdmin) {
+        document.getElementById("activeAdminBadge").textContent = "Admin Aktif: " + currentAdmin;
+      }
+      renderAll();
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById("adminTabRekap").classList.toggle("hidden", tab !== "rekap");
+      document.getElementById("adminTabLog").classList.toggle("hidden", tab !== "log");
+      document.getElementById("adminTabSetting").classList.toggle("hidden", tab !== "setting");
+      document.getElementById("subBtnRekap").classList.toggle("active", tab === "rekap");
+      document.getElementById("subBtnLog").classList.toggle("active", tab === "log");
+      document.getElementById("subBtnSetting").classList.toggle("active", tab === "setting");
+      if (tab === "log") {
+        renderSavedMapsChips();
+        updateMemberPickerHint();
+      }
+    }
+
+    // =========================================================================
+    // DATA COMPUTATION & CRUD
+    // =========================================================================
+    function computeRow(m) {
+      const rankNum = Number(m.arcaneRank) || 0;
+      const rawChat = (rankNum >= 1 && rankNum <= 20) ? (21 - rankNum) * 5 : 0;
+      const isSpam = m.spam === "Ya - Reset Lv 1";
+      const chatPts = isSpam ? 0 : rawChat;
+      const invPts = (Number(m.inv) || 0) * 2;
+      const eventPts = (Number(m.event) || 0) * 3;
+      const total = chatPts + invPts + eventPts;
+      return { ...m, rankNum, chatPts, invPts, eventPts, total, isSpam };
+    }
+
+    function getRankedMembers() {
+      return members
+        .map(computeRow)
+        .sort((a, b) =>
+          b.total - a.total ||
+          b.eventPts - a.eventPts ||
+          b.invPts - a.invPts ||
+          String(a.discord || "").localeCompare(String(b.discord || ""))
+        )
+        .map((item, idx) => ({ ...item, finalRank: idx + 1 }));
+    }
+
+    function formatRankLabel(rank) {
+      if (rank === 1) return "🥇 #1";
+      if (rank === 2) return "🥈 #2";
+      if (rank === 3) return "🥉 #3";
+      return "#" + rank;
+    }
+
+    function saveMember() {
+      const discord = document.getElementById("discordName").value.trim();
+      const roblox = document.getElementById("robloxName").value.trim() || "-";
+      const arcaneRank = Math.max(0, Math.min(20, Number(document.getElementById("arcaneRank").value) || 0));
+      const inv = Math.max(0, Number(document.getElementById("invCount").value) || 0);
+      const event = Math.max(0, Number(document.getElementById("eventCount").value) || 0);
+      const spam = document.getElementById("spamPenalty").value;
+
+      if (!discord) {
+        showToast("Nama / username Discord wajib diisi.", "error");
+        document.getElementById("discordName").focus();
+        return;
+      }
+
+      let existing = editingMemberId
+        ? members.find(x => x.id === editingMemberId)
+        : members.find(x => x.discord.toLowerCase() === discord.toLowerCase());
+
+      if (existing) {
+        existing.discord = discord;
+        existing.roblox = roblox;
+        existing.arcaneRank = arcaneRank;
+        existing.inv = inv;
+        existing.event = event;
+        existing.spam = spam;
+        existing.updatedBy = currentAdmin || "Admin";
+      } else {
+        members.push({
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          discord, roblox, arcaneRank, inv, event, spam,
+          updatedBy: currentAdmin || "Admin"
+        });
+      }
+
+      clearForm();
+      triggerAutoSync();
+    }
+
+    function editToForm(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      editingMemberId = m.id;
+      document.getElementById("discordName").value = m.discord;
+      document.getElementById("robloxName").value = m.roblox === "-" ? "" : m.roblox;
+      document.getElementById("arcaneRank").value = m.arcaneRank;
+      document.getElementById("invCount").value = m.inv;
+      document.getElementById("eventCount").value = m.event;
+      document.getElementById("spamPenalty").value = m.spam;
+      document.getElementById("editModeName").textContent = m.discord;
+      document.getElementById("editModeBanner").classList.remove("hidden");
+      document.getElementById("memberFormHeading").textContent = "✏️ Edit Data Member";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearForm() {
+      editingMemberId = null;
+      document.getElementById("discordName").value = "";
+      document.getElementById("robloxName").value = "";
+      document.getElementById("arcaneRank").value = "";
+      document.getElementById("invCount").value = "0";
+      document.getElementById("eventCount").value = "0";
+      document.getElementById("spamPenalty").value = "Tidak";
+      document.getElementById("editModeBanner").classList.add("hidden");
+      document.getElementById("memberFormHeading").textContent = "➕ Tambah / Update Data Member";
+    }
+
+    function quickAdd(id, field, delta) {
+      const target = members.find(m => m.id === id);
+      if (!target) return;
+      target[field] = Math.max(0, (Number(target[field]) || 0) + delta);
+      target.updatedBy = currentAdmin || "Admin";
+      triggerAutoSync();
+    }
+
+    function toggleSpam(id) {
+      const target = members.find(m => m.id === id);
+      if (!target) return;
+      target.spam = target.spam === "Tidak" ? "Ya - Reset Lv 1" : "Tidak";
+      target.updatedBy = currentAdmin || "Admin";
+      triggerAutoSync();
+    }
+
+    function deleteMember(id) {
+      const target = members.find(m => m.id === id);
+      if (!target) return;
+      openConfirm(
+        "Hapus Member?",
+        `Hapus "${target.discord}" dari daftar rekap bulan ini?`,
+        "Hapus",
+        () => {
+          members = members.filter(m => m.id !== id);
+          if (editingMemberId === id) clearForm();
+          triggerAutoSync();
+        }
+      );
+    }
+
+    // =========================================================================
+    // SEARCHABLE MEMBER PICKER & SAVED MAPS (LOG HARIAN)
+    // =========================================================================
+    function renderMemberSuggestions(queryText) {
+      const box = document.getElementById("memberSuggestions");
+      const q = (queryText || "").toLowerCase().trim();
+      const ranked = getRankedMembers();
+      const matches = ranked.filter(m =>
+        !q ||
+        m.discord.toLowerCase().includes(q) ||
+        (m.roblox || "").toLowerCase().includes(q)
+      ).slice(0, 12);
+
+      if (ranked.length === 0) {
+        box.innerHTML = `<div class="combo-empty">Belum ada member terdaftar. Ketik nama baru untuk langsung membuat data member.</div>`;
+        return;
+      }
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="combo-empty">Tidak ditemukan. Melanjutkan input akan otomatis menambah <b>${escapeHtml(queryText)}</b> sebagai member baru.</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(m => `
+        <button type="button" class="combo-item" data-pick-member="${escapeHtml(m.id)}">
+          <span class="combo-item-main">
+            <span class="combo-item-name">${escapeHtml(m.discord)}</span>
+            <span class="combo-item-sub">${escapeHtml(m.roblox)} • Inv ${m.inv}x • Event ${m.event}x</span>
+          </span>
+          <span class="combo-item-pts">${m.total} pts</span>
+        </button>
+      `).join("");
+    }
+
+    function updateMemberPickerHint() {
+      const inputVal = document.getElementById("logDiscord").value.trim();
+      const clearBtn = document.getElementById("btnClearLogMember");
+      const hint = document.getElementById("memberPickerHint");
+      clearBtn.classList.toggle("hidden", !inputVal);
+
+      if (!inputVal) {
+        selectedLogMemberId = null;
+        hint.innerHTML = members.length
+          ? `<span>Tersedia <b>${members.length}</b> member terdaftar — ketik atau tap kolom untuk memilih.</span>`
+          : `<span>Ketik nama Discord member baru untuk langsung mencatat poin.</span>`;
+        return;
+      }
+
+      const exact = members.find(m => m.discord.toLowerCase() === inputVal.toLowerCase());
+      if (exact) {
+        selectedLogMemberId = exact.id;
+        hint.innerHTML = `<span class="picker-tag existing">✓ Member Terdaftar</span><span>Poin akan ditambahkan ke <b>${escapeHtml(exact.discord)}</b> (${escapeHtml(exact.roblox)}).</span>`;
+      } else {
+        selectedLogMemberId = null;
+        hint.innerHTML = `<span class="picker-tag new-item">+ Member Baru</span><span>Akan otomatis dibuat di rekap saat disimpan.</span>`;
+      }
+    }
+
+    function addSavedMap(mapName, shouldPersist = true) {
+      const clean = (mapName || "").trim();
+      if (!clean) return;
+      const exists = savedMaps.some(m => m.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        savedMaps.unshift(clean);
+        savedMaps = savedMaps.slice(0, 40);
+        if (shouldPersist) safeStorageSet(localStorage, MAPS_KEY, JSON.stringify(savedMaps));
+      }
+    }
+
+    function removeSavedMap(mapName) {
+      savedMaps = savedMaps.filter(m => m.toLowerCase() !== mapName.toLowerCase());
+      safeStorageSet(localStorage, MAPS_KEY, JSON.stringify(savedMaps));
+      renderSavedMapsChips();
+      showToast(`Map "${mapName}" dihapus dari pilihan cepat.`, "info");
+    }
+
+    function renderSavedMapsChips() {
+      const container = document.getElementById("savedMapsChips");
+      const currentVal = (document.getElementById("logDetail").value || "").trim().toLowerCase();
+      if (!savedMaps.length) {
+        container.innerHTML = `<span class="note">Belum ada map tersimpan. Ketik nama map lalu catat absen agar tersimpan otomatis.</span>`;
+        return;
+      }
+      container.innerHTML = savedMaps.map(name => {
+        const isSel = currentVal && currentVal === name.toLowerCase();
+        return `
+          <span class="map-chip ${isSel ? 'selected' : ''}">
+            <button type="button" class="map-chip-select" data-pick-map="${escapeHtml(name)}">${escapeHtml(name)}</button>
+            <button type="button" class="map-chip-del" data-del-map="${escapeHtml(name)}" aria-label="Hapus ${escapeHtml(name)}">×</button>
+          </span>
+        `;
+      }).join("");
+    }
+
+    function renderMapSuggestions(queryText) {
+      const box = document.getElementById("mapSuggestions");
+      const q = (queryText || "").toLowerCase().trim();
+      const matches = savedMaps.filter(name => !q || name.toLowerCase().includes(q)).slice(0, 10);
+      if (!matches.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.innerHTML = matches.map(name => `
+        <button type="button" class="combo-item" data-pick-map="${escapeHtml(name)}">
+          <span class="combo-item-name">🗺️ ${escapeHtml(name)}</span>
+          <span class="combo-item-sub">Pilih</span>
+        </button>
+      `).join("");
+      box.classList.remove("hidden");
+    }
+
+    function addActivityLog() {
+      const type = document.getElementById("logType").value;
+      const discord = document.getElementById("logDiscord").value.trim();
+      const roblox = document.getElementById("logRoblox").value.trim() || "-";
+      const rawDetail = document.getElementById("logDetail").value.trim();
+      const detail = rawDetail || (type === "invitation" ? "Invitation Map" : "Event PIXI");
+
+      if (!discord) {
+        showToast("Pilih atau isi nama Discord member terlebih dahulu.", "error");
+        document.getElementById("logDiscord").focus();
+        return;
+      }
+
+      if (rawDetail) {
+        addSavedMap(rawDetail, true);
+      }
+
+      let target = selectedLogMemberId
+        ? members.find(x => x.id === selectedLogMemberId)
+        : members.find(x => x.discord.toLowerCase() === discord.toLowerCase());
+
+      if (!target) {
+        target = {
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          discord, roblox, arcaneRank: 0, inv: 0, event: 0, spam: "Tidak",
+          updatedBy: currentAdmin || "Admin"
+        };
+        members.push(target);
+      } else if (roblox !== "-") {
+        target.roblox = roblox;
+      }
+
+      if (type === "invitation") target.inv = (Number(target.inv) || 0) + 1;
+      else target.event = (Number(target.event) || 0) + 1;
+      target.updatedBy = currentAdmin || "Admin";
+
+      const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      logs.unshift({
+        time: nowStr,
+        rawType: type,
+        type: type === "invitation" ? "Invitation (+2)" : "Event PIXI (+3)",
+        discord: target.discord,
+        roblox: target.roblox,
+        member: `${target.discord} (${target.roblox})`,
+        detail,
+        admin: currentAdmin || "Admin"
+      });
+
+      document.getElementById("logDiscord").value = "";
+      document.getElementById("logRoblox").value = "";
+      selectedLogMemberId = null;
+      // Intentionally keep logDetail filled? Better: keep it so admin can quickly log multiple members for the SAME map/event!
+      updateMemberPickerHint();
+      renderSavedMapsChips();
+      triggerAutoSync();
+      showToast(`✅ +${type === "invitation" ? 2 : 3} poin untuk ${target.discord} (${detail})`, "success");
+    }
+
+    // =========================================================================
+    // SETTINGS, BACKUP & CLEAN HTML DEPLOY EXPORT
+    // =========================================================================
+    function saveSettings() {
+      const newPin = document.getElementById("cfgPin").value.trim();
+      if (newPin.length < 4) {
+        showToast("PIN minimal 4 karakter.", "error");
+        return;
+      }
+      cfg.title = document.getElementById("cfgTitle").value.trim() || EMBEDDED_CONFIG.title;
+      cfg.sub = document.getElementById("cfgSub").value.trim() || EMBEDDED_CONFIG.sub;
+      cfg.pin = newPin;
+      cfg.webhookUrl = document.getElementById("webhookUrl").value.trim();
+      persistLocal(false);
+      applyConfigUI();
+      showToast("Tema, judul & PIN berhasil disimpan!", "success");
+    }
+
+    function saveSettingsAndSync() {
+      cfg.webhookUrl = document.getElementById("webhookUrl").value.trim();
+      persistLocal(false);
+      applyConfigUI();
+      if (!cfg.webhookUrl) {
+        showToast("Masukkan URL Google Apps Script Web App terlebih dahulu.", "error");
+        return;
+      }
+      syncToSheet(true);
+    }
+
+    function resetAllData() {
+      openConfirm(
+        "Reset Data Bulanan?",
+        "Semua data member dan log harian akan dikosongkan (termasuk di Google Sheets saat auto-sync). Daftar map tersimpan dan tema tetap aman.",
+        "Ya, Reset Semua",
+        () => {
+          members = [];
+          logs = [];
+          clearForm();
+          triggerAutoSync();
+          showToast("Data bulanan berhasil direset.", "info");
+        }
+      );
+    }
+
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        cfg,
+        savedMaps,
+        members: getRankedMembers(),
+        logs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pixi-robux-reward-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON berhasil diunduh!", "success");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.members;
+          if (!Array.isArray(list)) throw new Error("Format salah");
+          members = list.map(x => ({
+            id: x.id || "m_" + Math.random().toString(36).slice(2, 9),
+            discord: String(x.discord || "Member"),
+            roblox: String(x.roblox || "-"),
+            arcaneRank: Number(x.arcaneRank) || 0,
+            inv: Number(x.inv) || 0,
+            event: Number(x.event) || 0,
+            spam: x.spam === "Ya - Reset Lv 1" ? "Ya - Reset Lv 1" : "Tidak",
+            updatedBy: x.updatedBy || "Import"
+          }));
+          if (Array.isArray(parsed.logs)) logs = parsed.logs;
+          if (Array.isArray(parsed.savedMaps)) {
+            parsed.savedMaps.forEach(m => addSavedMap(m, false));
+          }
+          if (parsed.cfg?.theme) {
+            cfg.theme = { ...cfg.theme, ...parsed.cfg.theme };
+            applyConfigUI();
+          }
+          triggerAutoSync();
+          showToast("Backup dipulihkan & otomatis tersinkron ke Sheet!", "success");
+        } catch {
+          showToast("File JSON tidak valid.", "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function downloadConfiguredHtml() {
+      const clone = document.documentElement.cloneNode(true);
+
+      // Remove any third-party injected nodes (e.g. Netlify HUD / badge iframes)
+      clone.querySelectorAll('#nl-badge-frame, script[src*="/.netlify/"]').forEach(el => el.remove());
+
+      // Reset inline :root style overrides so EMBEDDED_CONFIG drives initial state cleanly
+      clone.removeAttribute("style");
+
+      // Reset views & modals to clean initial Member view
+      clone.querySelector("#memberView")?.classList.remove("hidden");
+      clone.querySelector("#adminView")?.classList.add("hidden");
+      clone.querySelector("#pinModal")?.classList.add("hidden");
+      clone.querySelector("#confirmModal")?.classList.add("hidden");
+      clone.querySelector("#toastBox")?.classList.add("hidden");
+      clone.querySelector("#memberSuggestions")?.classList.add("hidden");
+      clone.querySelector("#mapSuggestions")?.classList.add("hidden");
+
+      clone.querySelector("#btnMember")?.classList.add("active");
+      clone.querySelector("#btnAdmin")?.classList.remove("active");
+
+      clone.querySelector("#adminTabRekap")?.classList.remove("hidden");
+      clone.querySelector("#adminTabLog")?.classList.add("hidden");
+      clone.querySelector("#adminTabSetting")?.classList.add("hidden");
+      clone.querySelector("#subBtnRekap")?.classList.add("active");
+      clone.querySelector("#subBtnLog")?.classList.remove("active");
+      clone.querySelector("#subBtnSetting")?.classList.remove("active");
+
+      // Clear dynamic runtime containers
+      [
+        "#memberTableBody", "#memberMobileList",
+        "#adminTableBody", "#adminMobileList",
+        "#logTableBody", "#logMobileList",
+        "#savedMapsChips", "#themePresetGrid", "#toastBox"
+      ].forEach(sel => {
+        const el = clone.querySelector(sel);
+        if (el) el.innerHTML = "";
+      });
+
+      const statSync = clone.querySelector("#statSync");
+      if (statSync) statSync.textContent = "Menyiapkan...";
+
+      // Ensure local-only Discord Webhook credentials are never exported in public HTML
+      const dcUrlEl = clone.querySelector("#discordWebhookUrl");
+      if (dcUrlEl) dcUrlEl.setAttribute("value", "");
+      const dcMsgEl = clone.querySelector("#discordMessageId");
+      if (dcMsgEl) dcMsgEl.setAttribute("value", "");
+      const dcStatusEl = clone.querySelector("#discordStatusText");
+      if (dcStatusEl) dcStatusEl.textContent = "Belum dikirim";
+
+      const newCfgBlock = "/* EMBEDDED_CONFIG_START */\n    const EMBEDDED_CONFIG = " + JSON.stringify({
+        title: cfg.title,
+        sub: cfg.sub,
+        pin: cfg.pin,
+        webhookUrl: cfg.webhookUrl,
+        theme: cfg.theme,
+        savedMaps
+      }, null, 2) + ";\n    /* EMBEDDED_CONFIG_END */";
+
+      const rawHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const updatedHtml = rawHtml.replace(
+        /\/\* EMBEDDED_CONFIG_START \*\/[\s\S]*?\/\* EMBEDDED_CONFIG_END \*\//,
+        () => newCfgBlock
+      );
+
+      const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File index.html bersih siap deploy berhasil diunduh!", "success");
+    }
+
+    // =========================================================================
+    // GOOGLE SHEETS SYNC
+    // =========================================================================
+    async function syncToSheet(manual = false) {
+      const url = (cfg.webhookUrl || "").trim();
+      if (!url) {
+        if (manual) showToast("Masukkan URL Google Apps Script Web App terlebih dahulu.", "error");
+        return;
+      }
+      isSyncing = true;
+      document.getElementById("statSync").textContent = "⏳ Sinkronisasi...";
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "sync_all",
+            updatedBy: currentAdmin || "Admin",
+            rows: getRankedMembers(),
+            logs: logs.slice(0, 80)
+          })
+        });
+        const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("statSync").textContent = "✅ Tersimpan (" + timeNow + ")";
+        showToast("✅ Data otomatis tersimpan ke Google Sheets!", "success");
+      } catch {
+        document.getElementById("statSync").textContent = "❌ Gagal Sync";
+        showToast("❌ Gagal mengirim ke Google Sheets. Cek koneksi/URL.", "error");
+      } finally {
+        setTimeout(() => { isSyncing = false; }, 2200);
+      }
+    }
+
+    async function fetchFromSheet(manual = false) {
+      const url = (cfg.webhookUrl || "").trim();
+      if (!url) {
+        if (manual) showToast("URL Google Apps Script belum dipasang di Pengaturan Admin.", "error");
+        return;
+      }
+      if (isSyncing) return;
+
+      document.getElementById("statSync").textContent = "🔄 Memuat data...";
+      try {
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
+        const data = await res.json();
+        if (Array.isArray(data.rows)) {
+          if (data.rows.length === 0 && members.length > 0 && (Date.now() - lastWriteTime < 15000)) {
+            document.getElementById("statSync").textContent = "Menunggu sync selesai...";
+            return;
+          }
+          members = data.rows.map(x => ({
+            id: x.id || "m_" + Math.random().toString(36).slice(2, 9),
+            discord: String(x.discord || "Member"),
+            roblox: String(x.roblox || "-"),
+            arcaneRank: Number(x.arcaneRank) || 0,
+            inv: Number(x.inv) || 0,
+            event: Number(x.event) || 0,
+            spam: x.spam === "Ya - Reset Lv 1" ? "Ya - Reset Lv 1" : "Tidak",
+            updatedBy: x.updatedBy || "Sheet"
+          }));
+          if (Array.isArray(data.logs) && data.logs.length) {
+            logs = data.logs;
+            logs.forEach(l => {
+              if (l && l.detail) addSavedMap(l.detail, false);
+            });
+          }
+          persistLocal(false);
+          renderAll();
+          const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("statSync").textContent = "✅ Live Sheet (" + timeNow + ")";
+          if (manual) showToast("Data terbaru dari Google Sheets dimuat!", "success");
+        }
+      } catch {
+        document.getElementById("statSync").textContent = "Mode Lokal (Offline)";
+        if (manual) showToast("Tidak dapat terhubung ke Sheet. Pastikan akses Web App = Anyone.", "error");
+      }
+    }
+
+    // =========================================================================
+    // DISCORD WEBHOOK LEADERBOARD (EMBED + AUTO-EDIT)
+    // =========================================================================
+    function persistDiscordCfg() {
+      safeStorageSet(localStorage, DISCORD_KEY, JSON.stringify(discordCfg));
+    }
+
+    function saveDiscordSettings() {
+      discordCfg.webhookUrl = document.getElementById("discordWebhookUrl").value.trim();
+      discordCfg.messageId = document.getElementById("discordMessageId").value.trim();
+      discordCfg.autoSync = document.getElementById("discordAutoSync").checked;
+      persistDiscordCfg();
+      showToast("Pengaturan Discord Webhook disimpan di browser ini!", "success");
+    }
+
+    function buildDiscordPlainText() {
+      const ranked = getRankedMembers();
+      const topList = ranked.slice(0, 20);
+      const lolosCount = ranked.filter(m => m.total > 0 && m.finalRank <= 20).length;
+      const rank20 = ranked[19];
+
+      const lines = [
+        `**${cfg.title}**`,
+        `_${cfg.sub}_`,
+        "",
+        `👥 Total: **${ranked.length} Member** | 🏆 Lolos Top 20: **${lolosCount}/20** | 🎯 Ambang #20: **${rank20 ? rank20.total : 0} pts**`,
+        ""
+      ];
+
+      if (!topList.length) {
+        lines.push("_Belum ada data member untuk periode ini._");
+      } else {
+        topList.forEach(m => {
+          const rankIcon = m.finalRank === 1 ? "🥇" : m.finalRank === 2 ? "🥈" : m.finalRank === 3 ? "🥉" : `\`#${String(m.finalRank).padStart(2, "0")}\``;
+          const status = (m.total > 0 && m.finalRank <= 20) ? " ✅" : "";
+          const spamNote = m.isSpam ? " ⚠️Reset Lv 1" : "";
+          lines.push(`${rankIcon} **${m.discord}** (\`${m.roblox}\`) — **${m.total} pts** *(Chat ${m.chatPts} • Inv ${m.inv}x • Ev ${m.event}x)*${spamNote}${status}`);
+        });
+        if (ranked.length > 20) {
+          lines.push("", `_+ ${ranked.length - 20} member lainnya di luar zona Top 20._`);
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function buildDiscordPayload() {
+      const ranked = getRankedMembers();
+      const topList = ranked.slice(0, 20);
+      const lolosCount = ranked.filter(m => m.total > 0 && m.finalRank <= 20).length;
+      const rank20 = ranked[19];
+
+      let descLines = [];
+      if (!topList.length) {
+        descLines.push("_Belum ada data member untuk periode ini._");
+      } else {
+        topList.forEach(m => {
+          const rankIcon = m.finalRank === 1 ? "🥇" : m.finalRank === 2 ? "🥈" : m.finalRank === 3 ? "🥉" : `\`#${String(m.finalRank).padStart(2, "0")}\``;
+          const spamNote = m.isSpam ? " ⚠️`Reset Lv 1`" : "";
+          const line = `${rankIcon} **${m.discord}** (\`${m.roblox}\`) — **${m.total} pts**
+┗ Chat: \`${m.chatPts}\` • Inv: \`${m.inv}x\` • Event: \`${m.event}x\`${spamNote}`;
+          descLines.push(line);
+        });
+        if (ranked.length > 20) {
+          descLines.push(`\n_+ ${ranked.length - 20} member lainnya berada di luar zona Top 20._`);
+        }
+      }
+
+      let description = descLines.join("\n");
+      if (description.length > 3950) {
+        description = description.slice(0, 3920) + "\n...";
+      }
+
+      const accentHex = isValidHex(cfg.theme?.accent) ? cfg.theme.accent.replace("#", "") : "60a5fa";
+      const embedColor = parseInt(accentHex, 16);
+
+      return {
+        username: "PIXI Leaderboard",
+        embeds: [
+          {
+            title: cfg.title.slice(0, 250),
+            description,
+            color: embedColor,
+            fields: [
+              { name: "👥 Total Member", value: `**${ranked.length}** Member`, inline: true },
+              { name: "🏆 Lolos Top 20", value: `**${lolosCount} / 20** (200 R$)`, inline: true },
+              { name: "🎯 Ambang Rank #20", value: `**${rank20 ? rank20.total : 0}** Poin`, inline: true }
+            ],
+            footer: {
+              text: `Diupdate oleh ${currentAdmin || "Admin"} • ${cfg.sub}`.slice(0, 200)
+            },
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+    }
+
+    async function sendLeaderboardToDiscord(manual = true) {
+      const inputUrl = document.getElementById("discordWebhookUrl")?.value.trim();
+      const inputMsgId = document.getElementById("discordMessageId")?.value.trim();
+      if (inputUrl !== undefined) discordCfg.webhookUrl = inputUrl;
+      if (inputMsgId !== undefined) discordCfg.messageId = inputMsgId;
+
+      const rawUrl = (discordCfg.webhookUrl || "").trim().replace(/\?.*$/, "");
+      const statusEl = document.getElementById("discordStatusText");
+
+      if (!rawUrl || !/^https:\/\/(discord\.com|discordapp\.com|canary\.discord\.com|ptb\.discord\.com)\/api\/webhooks\//.test(rawUrl)) {
+        if (manual) {
+          showToast("Pasang Discord Webhook URL yang valid di tab Tema & Discord terlebih dahulu.", "error");
+          switchMode("admin");
+          switchAdminTab("setting");
+        }
+        return;
+      }
+
+      const payload = buildDiscordPayload();
+      if (statusEl) statusEl.textContent = "⏳ Mengirim ke Discord...";
+
+      try {
+        let res;
+        let modeUsed = "create";
+
+        if (discordCfg.messageId) {
+          modeUsed = "edit";
+          const editUrl = rawUrl + "/messages/" + encodeURIComponent(discordCfg.messageId);
+          res = await fetch(editUrl, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          // If old message was deleted (404), create a fresh one automatically
+          if (res.status === 404) {
+            modeUsed = "create";
+            discordCfg.messageId = "";
+            const postUrl = rawUrl + "?wait=true";
+            res = await fetch(postUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+          }
+        } else {
+          const postUrl = rawUrl + "?wait=true";
+          res = await fetch(postUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+
+        const data = await res.json().catch(() => null);
+        if (data && data.id) {
+          discordCfg.messageId = String(data.id);
+          const msgInput = document.getElementById("discordMessageId");
+          if (msgInput) msgInput.value = discordCfg.messageId;
+        }
+
+        const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        discordCfg.lastSent = (modeUsed === "edit" ? "✅ Pesan diupdate (" : "✅ Pesan baru dikirim (") + timeNow + ")";
+        persistDiscordCfg();
+        if (statusEl) statusEl.textContent = discordCfg.lastSent;
+        showToast(modeUsed === "edit" ? "✅ Leaderboard di Discord berhasil di-update!" : "✅ Leaderboard berhasil dikirim ke channel Discord!", "success");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "❌ Gagal kirim ke Discord";
+        if (manual) showToast("❌ Gagal kirim ke Discord. Cek URL Webhook & koneksi internet.", "error");
+      }
+    }
+
+    function copyDiscordLeaderboardText() {
+      const text = buildDiscordPlainText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("Teks leaderboard disalin! Tinggal paste di Discord.", "success");
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Teks leaderboard disalin! Tinggal paste di Discord.", "success");
+      } catch {
+        showToast("Gagal menyalin teks.", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // RENDERING (DESKTOP TABLES + MOBILE CARDS)
+    // =========================================================================
+    function renderAll() {
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const adminQuery = (document.getElementById("adminSearchInput").value || "").toLowerCase().trim();
+      const ranked = getRankedMembers();
+      const lolosList = ranked.filter(m => m.total > 0 && m.finalRank <= 20);
+      const rank20 = ranked[19];
+
+      document.getElementById("statTotal").textContent = ranked.length + " Member";
+      document.getElementById("statLolos").textContent = lolosList.length + " / 20";
+      document.getElementById("statCutoff").textContent = rank20 ? (rank20.total + " Poin") : "0 Poin";
+
+      const filtered = ranked.filter(m =>
+        m.discord.toLowerCase().includes(query) || m.roblox.toLowerCase().includes(query)
+      );
+
+      // 1. MEMBER TABLE (DESKTOP)
+      document.getElementById("memberTableBody").innerHTML = filtered.map(m => {
+        const lolos = m.total > 0 && m.finalRank <= 20;
+        const statusBadge = lolos
+          ? `<span class="badge ok">LOLOS TOP 20 (200 Robux)</span>`
+          : `<span class="badge no">Belum Masuk Top 20</span>`;
+        const chatDisplay = m.isSpam
+          ? `<span class="badge spam">0 (Reset Lv 1)</span>`
+          : `${m.chatPts}`;
+        return `
+          <tr class="${lolos ? 'top-row' : ''}">
+            <td><span class="rank-cell">${formatRankLabel(m.finalRank)}</span></td>
+            <td><b>${escapeHtml(m.discord)}</b></td>
+            <td>${escapeHtml(m.roblox)}</td>
+            <td>${m.rankNum > 0 ? "#" + m.rankNum : "-"}</td>
+            <td>${chatDisplay}</td>
+            <td>${m.invPts} <small style="color:var(--muted)">(${m.inv}x)</small></td>
+            <td>${m.eventPts} <small style="color:var(--muted)">(${m.event}x)</small></td>
+            <td><b>${m.total}</b></td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data member.</td></tr>`;
+
+      // 2. MEMBER CARDS (MOBILE)
+      document.getElementById("memberMobileList").innerHTML = filtered.map(m => {
+        const lolos = m.total > 0 && m.finalRank <= 20;
+        const statusBadge = lolos
+          ? `<span class="badge ok">✓ LOLOS TOP 20 (200 R$)</span>`
+          : `<span class="badge no">Belum Masuk Top 20</span>`;
+        const chatText = m.isSpam ? `<span style="color:var(--danger)">Reset Lv 1</span>` : `${m.chatPts} pts`;
+        return `
+          <div class="m-card ${lolos ? 'top-card' : ''}">
+            <div class="m-card-head">
+              <div class="m-card-user">
+                <div class="m-rank-pill">${formatRankLabel(m.finalRank)}</div>
+                <div class="m-card-names">
+                  <div class="m-discord">${escapeHtml(m.discord)}</div>
+                  <div class="m-roblox">${escapeHtml(m.roblox)} ${m.rankNum > 0 ? "• Arcane #" + m.rankNum : ""}</div>
+                </div>
+              </div>
+              <div class="m-total-box">
+                <div class="m-total-num">${m.total}</div>
+                <div class="m-total-lbl">Total Poin</div>
+              </div>
+            </div>
+            <div class="m-metrics">
+              <div class="m-metric">
+                <div class="m-metric-lbl">Chat</div>
+                <div class="m-metric-val">${chatText}</div>
+              </div>
+              <div class="m-metric">
+                <div class="m-metric-lbl">Inv (+2)</div>
+                <div class="m-metric-val">${m.invPts} <small style="color:var(--muted)">(${m.inv}x)</small></div>
+              </div>
+              <div class="m-metric">
+                <div class="m-metric-lbl">Event (+3)</div>
+                <div class="m-metric-val">${m.eventPts} <small style="color:var(--muted)">(${m.event}x)</small></div>
+              </div>
+            </div>
+            <div class="m-card-foot">
+              ${statusBadge}
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="note" style="text-align:center;padding:20px;">Belum ada data member.</div>`;
+
+      // 3. ADMIN TABLE (DESKTOP)
+      const adminFiltered = ranked.filter(m =>
+        !adminQuery ||
+        m.discord.toLowerCase().includes(adminQuery) ||
+        m.roblox.toLowerCase().includes(adminQuery)
+      );
+
+      document.getElementById("adminTableBody").innerHTML = adminFiltered.map(m => `
+        <tr>
+          <td><b>${formatRankLabel(m.finalRank)}</b></td>
+          <td><b>${escapeHtml(m.discord)}</b></td>
+          <td>${escapeHtml(m.roblox)}</td>
+          <td>${m.rankNum > 0 ? "#" + m.rankNum : "-"}</td>
+          <td>${m.inv}</td>
+          <td>${m.event}</td>
+          <td>${m.isSpam ? '<span class="badge spam">Reset Lv 1</span>' : 'Tidak'}</td>
+          <td><b>${m.total}</b></td>
+          <td><small style="color:var(--muted)">${escapeHtml(m.updatedBy || "-")}</small></td>
+          <td class="actions">
+            <button type="button" class="small-btn" data-action="inv" data-id="${escapeHtml(m.id)}">+1 Inv</button>
+            <button type="button" class="small-btn" data-action="event" data-id="${escapeHtml(m.id)}">+1 Event</button>
+            <button type="button" class="small-btn" data-action="edit" data-id="${escapeHtml(m.id)}">Edit</button>
+            <button type="button" class="small-btn" data-action="spam" data-id="${escapeHtml(m.id)}">Spam</button>
+            <button type="button" class="small-btn danger" data-action="delete" data-id="${escapeHtml(m.id)}">Hapus</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Belum ada data member. Silakan tambah member di form atas.</td></tr>`;
+
+      // 4. ADMIN CARDS (MOBILE)
+      document.getElementById("adminMobileList").innerHTML = adminFiltered.map(m => `
+        <div class="m-card">
+          <div class="m-card-head">
+            <div class="m-card-user">
+              <div class="m-rank-pill">${formatRankLabel(m.finalRank)}</div>
+              <div class="m-card-names">
+                <div class="m-discord">${escapeHtml(m.discord)}</div>
+                <div class="m-roblox">${escapeHtml(m.roblox)} • Update: ${escapeHtml(m.updatedBy || "-")}</div>
+              </div>
+            </div>
+            <div class="m-total-box">
+              <div class="m-total-num">${m.total}</div>
+              <div class="m-total-lbl">Poin</div>
+            </div>
+          </div>
+          <div class="m-metrics">
+            <div class="m-metric">
+              <div class="m-metric-lbl">Arcane</div>
+              <div class="m-metric-val">${m.rankNum > 0 ? "#" + m.rankNum : "-"}</div>
+            </div>
+            <div class="m-metric">
+              <div class="m-metric-lbl">Inv</div>
+              <div class="m-metric-val">${m.inv}x</div>
+            </div>
+            <div class="m-metric">
+              <div class="m-metric-lbl">Event</div>
+              <div class="m-metric-val">${m.event}x</div>
+            </div>
+          </div>
+          ${m.isSpam ? `<div><span class="badge spam">⚠️ Penalti Spam: Reset Lv 1</span></div>` : ""}
+          <div class="m-admin-actions">
+            <button type="button" class="small-btn primary" data-action="inv" data-id="${escapeHtml(m.id)}">+1 Inv (+2)</button>
+            <button type="button" class="small-btn primary" data-action="event" data-id="${escapeHtml(m.id)}">+1 Event (+3)</button>
+            <button type="button" class="small-btn" data-action="edit" data-id="${escapeHtml(m.id)}">✏️ Edit</button>
+            <button type="button" class="small-btn warn" data-action="spam" data-id="${escapeHtml(m.id)}">${m.isSpam ? "Cabut Spam" : "Tandai Spam"}</button>
+            <button type="button" class="small-btn danger span-2" data-action="delete" data-id="${escapeHtml(m.id)}">🗑️ Hapus Member</button>
+          </div>
+        </div>
+      `).join("") || `<div class="note" style="text-align:center;padding:20px;">Belum ada data member.</div>`;
+
+      // 5. LOGS TABLE (DESKTOP) & CARDS (MOBILE)
+      document.getElementById("logTableBody").innerHTML = logs.map(l => `
+        <tr>
+          <td>${escapeHtml(l.time)}</td>
+          <td><span class="badge ${l.rawType === 'event' ? 'ok' : 'no'}">${escapeHtml(l.type)}</span></td>
+          <td>${escapeHtml(l.member)}</td>
+          <td><b>${escapeHtml(l.detail)}</b></td>
+          <td>${escapeHtml(l.admin)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada catatan log harian.</td></tr>`;
+
+      document.getElementById("logMobileList").innerHTML = logs.map(l => `
+        <div class="m-card">
+          <div class="m-card-foot">
+            <span class="badge ${l.rawType === 'event' ? 'ok' : 'no'}">${escapeHtml(l.type)}</span>
+            <small style="color:var(--muted)">${escapeHtml(l.time)}</small>
+          </div>
+          <div style="font-weight:700;font-size:0.92rem;">${escapeHtml(l.member)}</div>
+          <div class="m-card-foot">
+            <span class="note">🗺️ <b>${escapeHtml(l.detail)}</b></span>
+            <span class="note">Oleh: <b>${escapeHtml(l.admin)}</b></span>
+          </div>
+        </div>
+      `).join("") || `<div class="note" style="text-align:center;padding:20px;">Belum ada catatan log harian.</div>`;
+
+      renderSavedMapsChips();
+      updateMemberPickerHint();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("btnMember").addEventListener("click", () => switchMode("member"));
+    document.getElementById("btnAdmin").addEventListener("click", () => requestAdminAccess());
+    document.getElementById("btnGoSheetSetting").addEventListener("click", () => {
+      if (!currentAdmin) requestAdminAccess();
+      else {
+        switchMode("admin");
+        switchAdminTab("setting");
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderAll);
+    document.getElementById("adminSearchInput").addEventListener("input", renderAll);
+    document.getElementById("btnRefreshMember").addEventListener("click", () => fetchFromSheet(true));
+
+    document.getElementById("btnQuickDiscord").addEventListener("click", () => sendLeaderboardToDiscord(true));
+    document.getElementById("btnForceSync").addEventListener("click", () => syncToSheet(true));
+    document.getElementById("btnLockAdmin").addEventListener("click", lockAdmin);
+
+    document.getElementById("btnToggleDiscordUrl").addEventListener("click", () => {
+      const inp = document.getElementById("discordWebhookUrl");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    document.getElementById("btnResetDiscordMsg").addEventListener("click", () => {
+      discordCfg.messageId = "";
+      document.getElementById("discordMessageId").value = "";
+      persistDiscordCfg();
+      showToast("ID pesan dikosongkan. Kirim berikutnya akan membuat pesan baru.", "info");
+    });
+    document.getElementById("btnSaveDiscordCfg").addEventListener("click", saveDiscordSettings);
+    document.getElementById("discordAutoSync").addEventListener("change", saveDiscordSettings);
+    document.getElementById("btnSendDiscord").addEventListener("click", () => sendLeaderboardToDiscord(true));
+    document.getElementById("btnCopyDiscordText").addEventListener("click", copyDiscordLeaderboardText);
+
+    document.getElementById("subBtnRekap").addEventListener("click", () => switchAdminTab("rekap"));
+    document.getElementById("subBtnLog").addEventListener("click", () => switchAdminTab("log"));
+    document.getElementById("subBtnSetting").addEventListener("click", () => switchAdminTab("setting"));
+
+    document.getElementById("btnSaveMember").addEventListener("click", saveMember);
+    document.getElementById("btnClearForm").addEventListener("click", clearForm);
+    document.getElementById("btnCancelEdit").addEventListener("click", clearForm);
+
+    document.getElementById("btnExportJson").addEventListener("click", exportJSON);
+    document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", importJSON);
+    document.getElementById("btnResetAll").addEventListener("click", resetAllData);
+
+    // Delegated admin row/card actions
+    function handleAdminActionClick(e) {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (action === "inv") quickAdd(id, "inv", 1);
+      else if (action === "event") quickAdd(id, "event", 1);
+      else if (action === "edit") editToForm(id);
+      else if (action === "spam") toggleSpam(id);
+      else if (action === "delete") deleteMember(id);
+    }
+    document.getElementById("adminTableBody").addEventListener("click", handleAdminActionClick);
+    document.getElementById("adminMobileList").addEventListener("click", handleAdminActionClick);
+
+    // Searchable Member Picker events
+    const logDiscordEl = document.getElementById("logDiscord");
+    const memberSuggEl = document.getElementById("memberSuggestions");
+
+    logDiscordEl.addEventListener("focus", () => {
+      renderMemberSuggestions(logDiscordEl.value);
+      memberSuggEl.classList.remove("hidden");
+    });
+
+    logDiscordEl.addEventListener("input", () => {
+      selectedLogMemberId = null;
+      renderMemberSuggestions(logDiscordEl.value);
+      memberSuggEl.classList.remove("hidden");
+      updateMemberPickerHint();
+    });
+
+    memberSuggEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pick-member]");
+      if (!btn) return;
+      const found = members.find(m => m.id === btn.dataset.pickMember);
+      if (found) {
+        selectedLogMemberId = found.id;
+        logDiscordEl.value = found.discord;
+        document.getElementById("logRoblox").value = found.roblox === "-" ? "" : found.roblox;
+        memberSuggEl.classList.add("hidden");
+        updateMemberPickerHint();
+      }
+    });
+
+    document.getElementById("btnClearLogMember").addEventListener("click", () => {
+      logDiscordEl.value = "";
+      document.getElementById("logRoblox").value = "";
+      selectedLogMemberId = null;
+      updateMemberPickerHint();
+      logDiscordEl.focus();
+    });
+
+    // Searchable Map Picker & Chips events
+    const logDetailEl = document.getElementById("logDetail");
+    const mapSuggEl = document.getElementById("mapSuggestions");
+    const clearMapBtn = document.getElementById("btnClearLogMap");
+
+    function syncClearMapBtn() {
+      clearMapBtn.classList.toggle("hidden", !logDetailEl.value.trim());
+    }
+
+    logDetailEl.addEventListener("focus", () => {
+      renderMapSuggestions(logDetailEl.value);
+    });
+
+    logDetailEl.addEventListener("input", () => {
+      syncClearMapBtn();
+      renderMapSuggestions(logDetailEl.value);
+      renderSavedMapsChips();
+    });
+
+    clearMapBtn.addEventListener("click", () => {
+      logDetailEl.value = "";
+      syncClearMapBtn();
+      renderSavedMapsChips();
+      logDetailEl.focus();
+    });
+
+    mapSuggEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pick-map]");
+      if (!btn) return;
+      logDetailEl.value = btn.dataset.pickMap;
+      syncClearMapBtn();
+      mapSuggEl.classList.add("hidden");
+      renderSavedMapsChips();
+    });
+
+    document.getElementById("savedMapsChips").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("button[data-del-map]");
+      if (delBtn) {
+        removeSavedMap(delBtn.dataset.delMap);
+        return;
+      }
+      const pickBtn = e.target.closest("button[data-pick-map]");
+      if (pickBtn) {
+        logDetailEl.value = pickBtn.dataset.pickMap;
+        syncClearMapBtn();
+        mapSuggEl.classList.add("hidden");
+        renderSavedMapsChips();
+      }
+    });
+
+    // Close combo dropdowns on outside click
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".combo-wrap")) {
+        memberSuggEl.classList.add("hidden");
+        mapSuggEl.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("btnAddLog").addEventListener("click", addActivityLog);
+
+    // Theme Presets & Settings events
+    document.getElementById("themePresetGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const preset = THEME_PRESETS.find(p => p.id === btn.dataset.preset);
+      if (!preset) return;
+      cfg.theme = {
+        preset: preset.id,
+        bg: preset.bg,
+        bgGlow: preset.bgGlow,
+        card: preset.card,
+        text: preset.text,
+        accent: preset.accent,
+        accent2: preset.accent2
+      };
+      applyTheme(cfg.theme);
+      showToast("Preview tema: " + preset.name, "info");
+    });
+
+    document.getElementById("btnSaveTheme").addEventListener("click", saveSettings);
+    document.getElementById("btnResetTheme").addEventListener("click", () => {
+      const w = THEME_PRESETS[0];
+      cfg.theme = {
+        preset: w.id,
+        bg: w.bg, bgGlow: w.bgGlow, card: w.card, text: w.text, accent: w.accent, accent2: w.accent2
+      };
+      persistLocal(false);
+      applyTheme(cfg.theme);
+      showToast("Tema dikembalikan ke Winter Ice.", "info");
+    });
+
+    document.getElementById("btnSaveSettings").addEventListener("click", saveSettings);
+    document.getElementById("btnSaveWebhook").addEventListener("click", saveSettingsAndSync);
+    document.getElementById("btnFetchSheet").addEventListener("click", () => fetchFromSheet(true));
+    document.getElementById("btnDownloadHtml").addEventListener("click", downloadConfiguredHtml);
+
+    // Modal events
+    document.getElementById("btnCancelPin").addEventListener("click", closePinModal);
+    document.getElementById("btnVerifyPin").addEventListener("click", verifyPin);
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPin();
+      if (e.key === "Escape") closePinModal();
+    });
+
+    document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
+    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (typeof cb === "function") cb();
+    });
+
+    // Init
+    setupColorInputs();
+    applyConfigUI();
+    syncClearMapBtn();
+    renderAll();
+    if (cfg.webhookUrl) {
+      fetchFromSheet(false);
+    }
+  </script>
+</body>
+</html>
